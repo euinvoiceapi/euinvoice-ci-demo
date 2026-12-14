@@ -1,0 +1,47 @@
+name: XRechnung regression demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Test the comparison CLI
+        run: python3 -B -m unittest -v
+      - name: Download and verify pinned KoSIT releases
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir kosit-demo
+          cd kosit-demo
+          curl --fail --location --silent --show-error --max-time 120 \
+            https://github.com/itplr-kosit/validator/releases/download/v1.6.3/validator-1.6.3-standalone.jar \
+            --output validator.jar
+          curl --fail --location --silent --show-error --max-time 120 \
+            https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip \
+            --output configuration.zip
+          sha256sum --check <<'CHECKSUMS'
+          799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9  validator.jar
+          2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8  configuration.zip
+          CHECKSUMS
+          unzip -q configuration.zip -d configuration
+      - name: Generate the synthetic candidate
+        run: python3 generate_demo.py "$RUNNER_TEMP/kosit-demo/candidate.xml"
+      - name: Validate both synthetic invoices with KoSIT
+        run: |
+          kosit="$RUNNER_TEMP/kosit-demo"
+          mkdir "$kosit/reports"
+          "$JAVA_HOME_21_X64/bin/java" -jar "$kosit/validator.jar" \
+            -s "$kosit/configuration/scenarios.xml" -r "$kosit/configuration" \
+            -o "$kosit/reports" synthetic-invoice.xml "$kosit/candidate.xml"
+      - name: Check for a purchase order regression
+        run: python3 compare.py synthetic-invoice.xml "$RUNNER_TEMP/kosit-demo/candidate.xml"
