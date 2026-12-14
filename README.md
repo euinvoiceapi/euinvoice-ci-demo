@@ -4,16 +4,21 @@ KoSIT checks whether an invoice passes the configured technical rules. This demo
 checks a different thing: whether a change accidentally changed its purchase order
 reference (BT-13).
 
-On `main`, the expected and generated synthetic invoices both contain `PO-1042`.
-For a demo pull request, change only [`demo-order-reference.txt`](demo-order-reference.txt)
-to `PO-1043`. Both invoices should still pass KoSIT; the comparison step should fail:
+## See it in GitHub Actions
+
+- [Passing run on `main`](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/runs/49325699180):
+  both synthetic invoices contain `PO-1042`, so validation and comparison pass.
+- [Intentionally failing run](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/runs/49326678001)
+  for [demo PR #1](https://github.com/euinvoiceapi/euinvoice-ci-demo/pull/1):
+  the candidate changes `PO-1042` to `PO-1043`. Both invoices still pass KoSIT,
+  but the final comparison fails:
 
 ```text
 FAIL BT-13 (purchase order reference): changed.
 ```
 
-See the [GitHub Actions workflow](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/workflows/demo.yml)
-for the validation and comparison steps. Keep the intentional regression PR unmerged.
+See the [workflow](.github/workflows/demo.yml) for the validation and comparison
+steps. The demo PR is intentionally left open and unmerged.
 
 ## Run locally
 
