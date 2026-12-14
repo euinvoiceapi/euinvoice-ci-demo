@@ -6,19 +6,20 @@ reference (BT-13).
 
 ## See it in GitHub Actions
 
-- [Passing run on `main`](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/runs/49325699180):
-  both synthetic invoices contain `PO-1042`, so validation and comparison pass.
-- [Intentionally failing run](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/runs/49326678001)
-  for [demo PR #1](https://github.com/euinvoiceapi/euinvoice-ci-demo/pull/1):
-  the candidate changes `PO-1042` to `PO-1043`. Both invoices still pass KoSIT,
-  but the final comparison fails:
+| Scenario | KoSIT validation | BT-13 comparison |
+| --- | --- | --- |
+| [Baseline on `main`](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/runs/49325699180) | :white_check_mark: Both pass | :white_check_mark: Unchanged (`PO-1042`) |
+| [Intentional regression](https://github.com/euinvoiceapi/euinvoice-ci-demo/actions/runs/49326678001) | :white_check_mark: Both pass | :red_circle: Fails as intended (`PO-1042` → `PO-1043`) |
+
+The [demo PR #1](https://github.com/euinvoiceapi/euinvoice-ci-demo/pull/1) changes
+only the synthetic purchase order reference. The comparison step reports:
 
 ```text
 FAIL BT-13 (purchase order reference): changed.
 ```
 
-See the [workflow](.github/workflows/demo.yml) for the validation and comparison
-steps. The demo PR is intentionally left open and unmerged.
+The demo PR is intentionally left open and unmerged. See the
+[workflow](.github/workflows/demo.yml) for the validation and comparison steps.
 
 ## Run locally
 
