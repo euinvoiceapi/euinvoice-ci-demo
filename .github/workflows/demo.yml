@@ -44,4 +44,4 @@ jobs:
             -s "$kosit/configuration/scenarios.xml" -r "$kosit/configuration" \
             -o "$kosit/reports" synthetic-invoice.xml "$kosit/candidate.xml"
       - name: Check for a purchase order regression
-        run: python3 compare.py synthetic-invoice.xml "$RUNNER_TEMP/kosit-demo/candidate.xml"
+        run: python3 compare.py --show-synthetic-values synthetic-invoice.xml "$RUNNER_TEMP/kosit-demo/candidate.xml"

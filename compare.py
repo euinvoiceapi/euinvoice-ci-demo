@@ -63,6 +63,11 @@ def purchase_order_reference(path: Path) -> str | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compare only BT-13 in XRechnung UBL (demo).")
+    parser.add_argument(
+        "--show-synthetic-values",
+        action="store_true",
+        help="Print both BT-13 values on a mismatch. Use only with synthetic invoices.",
+    )
     parser.add_argument("expected", type=Path)
     parser.add_argument("actual", type=Path)
     args = parser.parse_args()
@@ -76,6 +81,9 @@ def main() -> int:
             return 2
     if references[0] != references[1]:
         print("FAIL BT-13 (purchase order reference): changed.")
+        if args.show_synthetic_values:
+            for label, reference in zip(("expected", "actual"), references, strict=True):
+                print(f"  {label}: {ascii(reference) if reference is not None else '<missing>'}")
         return 1
     print("PASS BT-13 (purchase order reference): unchanged.")
     return 0

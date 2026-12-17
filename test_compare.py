@@ -17,12 +17,15 @@ CHANGED = FIXTURE.replace(b"PO-1042", b"PO-1043")
 
 
 class CompareTest(unittest.TestCase):
-    def run_compare(self, actual: bytes) -> subprocess.CompletedProcess[str]:
+    def run_compare(self, actual: bytes, *options: str) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "actual.xml"
             path.write_bytes(actual)
             return subprocess.run(
-                [sys.executable, str(HERE / "compare.py"), str(HERE / "synthetic-invoice.xml"), str(path)],
+                [
+                    sys.executable, str(HERE / "compare.py"), *options,
+                    str(HERE / "synthetic-invoice.xml"), str(path),
+                ],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -39,6 +42,20 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stdout.strip(), "FAIL BT-13 (purchase order reference): changed.")
         self.assertEqual(result.stderr, "")
+
+    def test_synthetic_diagnostics_show_expected_and_actual_values(self):
+        result = self.run_compare(CHANGED, "--show-synthetic-values")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("  expected: 'PO-1042'\n  actual: 'PO-1043'", result.stdout)
+
+    def test_synthetic_diagnostics_escape_multiline_values(self):
+        result = self.run_compare(
+            FIXTURE.replace(b"PO-1042", b"PO-1043\n::error::not a command"),
+            "--show-synthetic-values",
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(r"  actual: 'PO-1043\n::error::not a command'", result.stdout)
+        self.assertNotIn("\n::error::", result.stdout)
 
     def test_bad_inputs_are_not_reported_as_regressions(self):
         cases = {
