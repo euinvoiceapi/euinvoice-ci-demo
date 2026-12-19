@@ -67,6 +67,20 @@ KoSIT releases and validates both files locally on the runner before comparing t
    off otherwise. The comparison covers BT-13 only; passing it does not mean
    the invoices are identical or pass KoSIT.
 
+## Related tools
+
+This demo runs locally without an EU Invoice API account or API key. Its
+comparison checks whether BT-13 changed; KoSIT validation is a separate step.
+If you want to generate, validate, or parse invoices through a hosted API:
+
+- [EU Invoice API examples](https://github.com/euinvoiceapi/euinvoice-api-examples) —
+  REST examples for working with XRechnung and ZUGFeRD.
+- [TypeScript/JavaScript client](https://github.com/euinvoiceapi/euinvoice-api-js) —
+  use the API from Node.js or TypeScript.
+- [EU Invoice API documentation](https://euinvoiceapi.com/docs) —
+  endpoints, request examples, and authentication. API calls require an API key
+  and use credits.
+
 ## Synthetic data only
 
 The fixture uses fictitious parties, `.invalid` email addresses, a zero payable amount,
